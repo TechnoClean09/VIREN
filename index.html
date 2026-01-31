@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Technoclean Services - Digital Report</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #f4f7f6; font-family: 'Segoe UI', Arial, sans-serif; padding-bottom: 50px; }
+        .report-card { max-width: 700px; margin: 30px auto; background: white; padding: 30px; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); border-top: 8px solid #1a237e; }
+        .company-header { text-align: center; margin-bottom: 20px; }
+        .company-name { color: #1a237e; font-weight: bold; font-size: 28px; margin-bottom: 0; text-transform: uppercase; }
+        .form-label { font-weight: 600; color: #333; margin-top: 12px; display: block; }
+        .capacity-box { background: #f0f2ff; padding: 12px; border-radius: 8px; margin-top: 10px; border-left: 5px solid #1a237e; animation: fadeIn 0.3s; }
+        .btn-submit { background-color: #1a237e; color: white; width: 100%; padding: 15px; font-size: 18px; margin-top: 30px; border: none; font-weight: bold; }
+        .btn-submit:hover { background-color: #283593; }
+        hr { border-top: 2px solid #eee; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="report-card">
+        <div class="company-header">
+            <h1 class="company-name">Technoclean SERVICES</h1>
+            <p class="text-muted">1517, C, Laxmipuri, Kolhapur | Ph: 0231-2522755</p>
+            <h4 class="bg-light p-2 mt-3">सर्व्हिस रिपोर्ट (Service Report)</h4>
+        </div>
+
+        <form action="https://script.google.com/macros/s/AKfycbyz8IUXa57-guwjZZMYA-T6rEZ-cXR-mX7aJFclUpXJs9oBxemAyJWBktiqAI2WFLY1/exec" method="POST">
+            
+            <div class="mb-3">
+                <label class="form-label">ग्राहकाचे नाव (Customer Name)</label>
+                <input type="text" name="customer_name" class="form-control" placeholder="नाव लिहा" required>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">संपूर्ण पत्ता (Full Address)</label>
+                <textarea name="address" class="form-control" rows="2" placeholder="पत्ता लिहा" required></textarea>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">ग्राहकाचा मोबाईल नंबर</label>
+                <input type="tel" name="mobile" class="form-control" pattern="[0-9]{10}" placeholder="10 अंकी मोबाईल नंबर" required>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">टाक्या स्वच्छ केल्याची तारीख</label>
+                    <input type="date" name="cleaning_date" class="form-control" required>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">पुढील स्वच्छतेची तारीख</label>
+                    <input type="date" name="next_cleaning_date" class="form-control">
+                </div>
+            </div>
+
+            <hr>
+
+            <div class="mb-4">
+                <label class="form-label">जमिनीखालील टाक्यांची संख्या (Underground Tanks)</label>
+                <input type="number" id="ug_count" name="underground_count" class="form-control" min="0" placeholder="0" oninput="generateCapacityFields('ug')">
+                <div id="ug_capacity_container"></div>
+            </div>
+
+            <div class="mb-4">
+                <label class="form-label">टेरेसवरील टाक्यांची संख्या (Terrace Tanks)</label>
+                <input type="number" id="terrace_count" name="terrace_count" class="form-control" min="0" placeholder="0" oninput="generateCapacityFields('terrace')">
+                <div id="terrace_capacity_container"></div>
+            </div>
+
+            <hr>
+
+            <div class="row">
+                <div class="col-6 mb-3">
+                    <label class="form-label">काम सुरू वेळ</label>
+                    <input type="time" name="start_time" class="form-control">
+                </div>
+                <div class="col-6 mb-3">
+                    <label class="form-label">काम संपलेली वेळ</label>
+                    <input type="time" name="end_time" class="form-control">
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">ग्राहकाचा शेरा (Remarks)</label>
+                <textarea name="remarks" class="form-control" rows="2" placeholder="काही तक्रार किंवा सूचना असल्यास लिहा"></textarea>
+            </div>
+
+        
+            <button type="submit" class="btn btn-submit">माहिती सबमिट करा</button>
+        </form>
+    </div>
+</div>
+
+<script>
+function generateCapacityFields(type) {
+    const count = document.getElementById(type + '_count').value;
+    const container = document.getElementById(type + '_capacity_container');
+    container.innerHTML = ""; 
+
+    // Cap the count to prevent accidental lag (e.g. 10 tanks max)
+    const safeCount = Math.min(count, 10);
+
+    for (let i = 1; i <= safeCount; i++) {
+        const div = document.createElement('div');
+        div.className = "capacity-box";
+        
+        const labelText = type === 'ug' ? `जमिनीखालील टाकी ${i} क्षमता (Capacity)` : `टेरेसवरील टाकी ${i} क्षमता (Capacity)`;
+        const inputName = type === 'ug' ? `ug_tank_${i}_cap` : `terrace_tank_${i}_cap`;
+        
+        div.innerHTML = `
+            <label class="small fw-bold text-primary">${labelText}</label>
+            <select name="${inputName}" class="form-select mt-1" required>
+                <option value="">निवडा (Select Liters)</option>
+                <option value="500L">500 Liters</option>
+                <option value="1000L">1000 Liters</option>
+                <option value="1500L">1500 Liters</option>
+                <option value="2000L">2000 Liters</option>
+                <option value="3000L">3000 Liters</option>
+                <option value="5000L">5000 Liters</option>
+                <option value="10000L">10000+ Liters</option>
+            </select>
+        `;
+        container.appendChild(div);
+    }
+}
+</script>
+
+</body>
+</html>
